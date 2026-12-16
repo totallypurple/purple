@@ -52,15 +52,17 @@ try {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = dirname(__filename);
 
-  // Production serves the built site (npm run build, see docs/deploy.md).
-  // Precedence: explicit STATIC_ROOT env > built tree if present > static/.
-  // The path stays lexical (no realpath) so a dist/current symlink swap is
-  // served on the next request without a restart.
+  // Vercel keeps the request-time pages separate from its public static files.
+  // Elsewhere, prefer the built tree unless STATIC_ROOT explicitly overrides it.
   const builtStatic = path.resolve(__dirname, "dist/current/static");
+  const defaultStaticRoot = process.env.VERCEL
+    ? "vercel-pages"
+    : existsSync(builtStatic)
+      ? builtStatic
+      : "static";
   const staticRoot = path.resolve(
     __dirname,
-    process.env.STATIC_ROOT ||
-      (existsSync(builtStatic) ? builtStatic : "static"),
+    process.env.STATIC_ROOT || defaultStaticRoot,
   );
   if (!existsSync(staticRoot)) {
     throw new Error(`STATIC_ROOT ${staticRoot} does not exist`);
@@ -784,8 +786,9 @@ try {
   configureSocketAdapter()
     .then(async () => {
       if (features.database) {
-        const { startMessageRetention } =
-          await import("./services/messageRetention.js");
+        const { startMessageRetention } = await import(
+          "./services/messageRetention.js"
+        );
         startMessageRetention();
       }
       if (features.saves) {

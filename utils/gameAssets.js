@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -30,21 +30,40 @@ export function mountGameAssetFallback(app, staticRoot) {
   const base = process.env.GAME_ASSETS_BASE || DEFAULT_BASE;
   let folders;
   try {
-    // In a build, each game folder is a symlink to static/misc (prepare.js),
-    // so the check follows links.
-    const misc = path.join(staticRoot, "misc");
-    folders = new Set(
-      readdirSync(misc).filter((name) => {
-        try {
-          return statSync(path.join(misc, name)).isDirectory();
-        } catch {
-          return false;
-        }
-      }),
+    const manifest = JSON.parse(
+      readFileSync(path.join(staticRoot, "misc-folders.json"), "utf8"),
     );
-  } catch {
-    // A checkout without static/misc has no games to fall back for.
-    return;
+    if (
+      !Array.isArray(manifest) ||
+      manifest.some((name) => typeof name !== "string")
+    ) {
+      throw new TypeError(
+        "misc-folders.json must contain an array of folder names",
+      );
+    }
+    folders = new Set(manifest);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    try {
+      // In a build, each game folder is a symlink to static/misc (prepare.js),
+      // so the check follows links.
+      const misc = path.join(staticRoot, "misc");
+      folders = new Set(
+        readdirSync(misc).filter((name) => {
+          try {
+            return statSync(path.join(misc, name)).isDirectory();
+          } catch {
+            return false;
+          }
+        }),
+      );
+    } catch (miscError) {
+      if (miscError.code === "ENOENT") {
+        // A checkout without static/misc has no games to fall back for.
+        return;
+      }
+      throw miscError;
+    }
   }
 
   // Paths the mirror does not have either, so scanners do not turn into a

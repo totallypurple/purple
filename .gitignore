@@ -16,6 +16,8 @@ migration-data/
 
 # Build output (npm run build)
 dist/
+public/
+vercel-pages/
 
 # Playwright MCP run artifacts
 .playwright-mcp/

@@ -3,6 +3,27 @@
 Production is one server (SSH host `55gms`): the app in `/root/55gms`, run by
 pm2 as `55gms` (10 cluster workers, port 8080), behind Caddy.
 
+## Vercel Hobby deployments
+
+Vercel uses `npm run vercel-build` from `vercel.json`. This runs the normal
+production build, copies its static output to the generated `public/` directory
+for Vercel's CDN, and creates `vercel-pages/` with only the HTML files that the
+Express function needs to send for dynamic routes. Both generated directories
+are git-ignored. The function excludes `static/`, `dist/` and `public/` so game
+assets and images are not bundled into the 250 MB Hobby function limit.
+
+Vercel provides the Express server as a function and supports WebSockets. The
+site's chat client uses WebSocket transport; for chat to broadcast between
+different function instances, configure `REDIS_URL` as well as the usual
+account and database environment variables. Without the account/database
+configuration, the site still serves its public games and pages, but account
+and chat features remain disabled. Vercel's free plan does not include
+PostgreSQL or Redis; those must be provided separately.
+
+The `.vercelignore` rule excludes Git metadata. This repository's Git pack can
+exceed Node.js's 2 GiB single-file read limit, even though that history is not
+needed at runtime.
+
 ## What happens on a push to main
 
 The `Deploy` workflow (`.github/workflows/deploy.yml`) runs:

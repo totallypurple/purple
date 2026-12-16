@@ -126,7 +126,7 @@ These are served from `static/assets/sj/` and `static/assets/harry-potter/`.
 
 ## Deployment
 
-Primary deployments target **Render** (`render.yaml`) and **Vercel** (`vercel.json`). The start command for both is `node .`.
+Primary deployments target **Render** (`render.yaml`) and **Vercel** (`vercel.json`). Render starts with `node .`; Vercel runs `npm run vercel-build` and deploys the Express app as a function, with static files generated in `public/`. Details and Vercel limitations are in `docs/deploy.md`.
 
 ## CI
 

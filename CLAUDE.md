@@ -225,7 +225,9 @@ The `add-game` skill lives in this repo, at `.claude/skills/add-game/`, so Claud
 
 The [game-bot](https://github.com/55gms/game-bot) service runs the `add-game` skill unattended: give it links on `/admin` ("Add games", `static/assets/js/admin-games.js`) or in an "Add games" issue (`.github/ISSUE_TEMPLATE/add-games.yml`, label `add-games`), and for each link it pushes the game files to 55gms/assets and opens a `bot/add-<folder>` PR here with a screenshot. `routes/admin.js` passes the admin page's calls on to it with `GAME_BOT_URL` and `GAME_BOT_TOKEN`; without them the section stays hidden. Setup and the security model are in that repo's README.
 
-`render.yaml` and `vercel.json` remain for forks; their start command is `node .`.
+`render.yaml` remains for forks and starts with `node .`. `vercel.json` runs
+`npm run vercel-build`, publishing static files to `public/` separately from
+the Express function; details are in `docs/deploy.md`.
 
 ## CI
 

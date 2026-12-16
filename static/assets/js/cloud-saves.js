@@ -2262,7 +2262,7 @@ window.GMSSaves = (() => {
     }
     if (!window.io || socket) return;
     socket = window.io(location.origin, {
-      transports: ["websocket", "polling"],
+      transports: ["websocket"],
     });
     const subscribe = async () => {
       try {
