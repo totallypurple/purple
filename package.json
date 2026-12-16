@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "build": "node scripts/build.js",
-    "vercel-build": "npm run build && node scripts/build/vercel.js",
+    "vercel-build": "test -f vercel-pages/misc-folders.json || (npm run build && node scripts/build/vercel.js)",
     "start": "node .",
     "dev": "STATIC_ROOT=static node .",
     "smoke": "node scripts/smoke.mjs",
