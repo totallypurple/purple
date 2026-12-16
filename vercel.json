@@ -3,7 +3,7 @@
   "buildCommand": "npm run vercel-build",
   "functions": {
     "index.js": {
-      "includeFiles": "vercel-pages/**",
+      "includeFiles": "{vercel-pages/**,node_modules/@mercuryworkshop/epoxy-transport/{package.json,dist/index.js}}",
       "excludeFiles": "{static,dist,public}/**"
     }
   }
