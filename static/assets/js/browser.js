@@ -5,17 +5,12 @@
   const MAX_CLOSED = 15;
   const SEARCH_URL = "https://duckduckgo.com/?q=";
   const NEW_TAB_TITLE = "New Tab";
-  const NEW_TAB_ICON = "/img/favicon.ico";
+  const NEW_TAB_ICON = "/img/purple-mark.svg";
   const IS_MAC = /Mac|iPhone|iPad/.test(
     navigator.platform || navigator.userAgent,
   );
 
   const SHORTCUTS = [
-    {
-      title: "Discord",
-      url: "https://discord.gg",
-      img: "/img/shortcuts/dc.webp",
-    },
     {
       title: "ESPN",
       url: "https://www.espn.com/watch/",
@@ -25,11 +20,6 @@
       title: "AI Chat",
       url: "https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat&duckai=1",
       img: "/img/shortcuts/freegpt.webp",
-    },
-    {
-      title: "GitHub",
-      url: "https://github.com",
-      img: "/img/shortcuts/GitHub.webp",
     },
     {
       title: "Google",

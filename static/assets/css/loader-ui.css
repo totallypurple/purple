@@ -11,10 +11,10 @@
 /* Palettes mirror --site-bg, --site-text, --site-muted and --site-surface in
    /assets/css/style.css. */
 .loader-ui {
-  --loader-bg: #5e7594;
-  --loader-text: #ffffff;
-  --loader-muted: #b5cae0;
-  --loader-surface: #7a8fab;
+  --loader-bg: #100d1c;
+  --loader-text: #f7f4ff;
+  --loader-muted: #b9aecf;
+  --loader-surface: #211a32;
   --loader-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --loader-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }

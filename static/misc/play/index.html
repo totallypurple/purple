@@ -2,27 +2,27 @@
 <html lang="en">
 
 <head>
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/img/purple-mark.svg" />
     <script src="/assets/js/font.js"></script>
     <meta name="google" content="notranslate" />
     <script>
         (function applySavedTheme() {
-            var allowedThemes = ["blue", "legacy", "midnight", "forest", "sunset", "contrast"];
-            var savedTheme = localStorage.getItem("siteTheme") || "legacy";
+            var allowedThemes = ["purple", "blue", "legacy", "midnight", "forest", "sunset", "contrast"];
+            var savedTheme = localStorage.getItem("siteTheme") || "purple";
             var theme = savedTheme === "classic" ? "legacy" : savedTheme;
-            document.documentElement.dataset.theme = allowedThemes.includes(theme) ? theme : "legacy";
+            document.documentElement.dataset.theme = allowedThemes.includes(theme) ? theme : "purple";
         })();
     </script>
-    <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=5" />
-    <link rel="stylesheet" href="/assets/css/nav.css?v=5" />
+    <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=purple3" />
+    <link rel="stylesheet" href="/assets/css/nav.css?v=purple3" />
     <title>Google</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Rednotsus" />
     <meta http-equiv="Cache-control" content="public">
     <meta charset="utf-8">
 
-    <link rel="stylesheet" href="/assets/css/gameframe.css?v=15" />
-    <script src="/assets/js/script.js?v=37"></script>
+    <link rel="stylesheet" href="/assets/css/gameframe.css?v=purple3" />
+    <script src="/assets/js/script.js?v=purple3"></script>
 
     <script src="/assets/js/cloud-saves.js?v=10"></script>
 </head>
@@ -30,7 +30,7 @@
 <body>
     <nav>
         <div class="navbar">
-            <a id="nav-title" href="/">Reds Exploit Corner</a>
+            <a id="nav-title" href="/">Purple</a>
             <a href="/g"><i class="fa-solid fa-gamepad">&nbsp;</i>Games</a>
             <a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a>
             <a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a>
@@ -105,10 +105,6 @@
                 frame.pathname.startsWith('/misc/play/')
             ) return;
             iframeElement.dataset.src = frame.pathname + frame.search;
-            // Marks the frame for 55GMS Ads, whose ads.js answers rewarded
-            // ad requests only from it, under the game id cloud saves use.
-            const gameId = window.GMSSaves && GMSSaves.gameIdFromLocation(frame.pathname, frame.search);
-            if (gameId) iframeElement.dataset.gmsGame = gameId;
             if (window.GMSSaves) GMSSaves.launch(iframeElement);
             else iframeElement.src = iframeElement.dataset.src;
         })();
@@ -136,7 +132,7 @@
         reloadbtn.onclick = reload;
     </script>
 
-    <script src="/assets/js/game-page.js?v=14"></script>
+    <script src="/assets/js/game-page.js?v=purple3"></script>
     <script src="/assets/js/save-status.js?v=1"></script>
     <script src="/assets/js/hover-preview.js?v=1" defer></script>
 </body>

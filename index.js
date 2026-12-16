@@ -18,7 +18,6 @@ import {
 } from "./utils/httpPerformance.js";
 
 import { mountProxyAssets } from "./utils/proxyAssets.js";
-import { mountAds } from "./utils/ads.js";
 import { mountGameAssetFallback } from "./utils/gameAssets.js";
 import { mountLegacyPlayRedirects } from "./utils/legacyPlayPages.js";
 import { renewSessionCookie, verifyScopedToken } from "./utils/sessionToken.js";
@@ -94,7 +93,6 @@ try {
   const app = express();
   app.use(createCompression());
   mountProxyAssets(app);
-  mountAds(app, { accounts: features.accounts });
   const server = createServer(app);
 
   const io = new SocketIO({

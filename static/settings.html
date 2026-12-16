@@ -3,21 +3,21 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="description" content="55GMS - Reds Exploit Corner - Join the discord for links! Customize 55GMS: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
+  <meta name="description" content="Purple 3.0 Customize Purple: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://55gms.com/s" />
-  <meta name="application-name" content="55GMS" />
-  <meta name="theme-color" content="#000000" />
-  <meta property="og:site_name" content="55GMS - Reds Exploit Corner" />
+  <meta name="application-name" content="Purple" />
+  <meta name="theme-color" content="#100d1c" />
+  <meta property="og:site_name" content="Purple 3.0" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://55gms.com/s" />
-  <meta property="og:title" content="Settings - 55GMS - Reds Exploit Corner" />
-  <meta property="og:description" content="55GMS - Reds Exploit Corner - Join the discord for links! Customize 55GMS: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
-  <meta property="og:image" content="https://55gms.com/img/55gms.png" />
+  <meta property="og:title" content="Settings - Purple 3.0" />
+  <meta property="og:description" content="Purple 3.0 Customize Purple: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
+  <meta property="og:image" content="https://55gms.com/img/purple-mark.svg" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Settings - 55GMS - Reds Exploit Corner" />
-  <meta name="twitter:description" content="55GMS - Reds Exploit Corner - Join the discord for links! Customize 55GMS: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
-  <meta name="twitter:image" content="https://55gms.com/img/55gms.png" />
+  <meta name="twitter:title" content="Settings - Purple 3.0" />
+  <meta name="twitter:description" content="Purple 3.0 Customize Purple: themes, custom tab titles and icons, about:blank mode, a panic key, and save data backup and import." />
+  <meta name="twitter:image" content="https://55gms.com/img/purple-mark.svg" />
   <title>Google</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-control" content="public">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/assets/css/nav.css?v=7" />
   <script src="/assets/js/settings.js?v=10"></script>
   <link rel="stylesheet" href="/assets/css/settings.css?v=11" />
-  <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="/img/purple-mark.svg" />
   <script src="/assets/js/font.js" defer></script>
   <script src="/assets/js/easteregg.min.js" async></script>
   <script src="/assets/js/script.js?v=28"></script>
@@ -34,7 +34,7 @@
 <body>
   <nav>
     <div class="navbar">
-      <a class="title" href="/">Reds Exploit Corner</a>
+      <a class="title" href="/">Purple</a>
       <a href="/g"><i class="fa-solid fa-gamepad">&nbsp;</i>Games</a>
       <a href="/a"><i class="fa-solid fa-box-archive">&nbsp;</i>Apps</a>
       <a href="/-"><i class="fa-solid fa-tv">&nbsp;</i>Media</a>
@@ -62,6 +62,7 @@
         </div>
         <label for="siteTheme">Theme</label>
         <select class="site-input-small" name="Site Theme" id="siteTheme" title="Site Theme">
+          <option value="purple">Purple</option>
           <option value="legacy">Legacy</option>
           <option value="blue">Blue</option>
           <option value="midnight">Midnight</option>
@@ -104,7 +105,7 @@
           </div>
           <div>
             <label for="icon">Custom icon URL</label>
-            <input class="site-input-small" type="text" id="icon" name="icon" placeholder="/img/favicon.ico"
+            <input class="site-input-small" type="text" id="icon" name="icon" placeholder="/img/purple-mark.svg"
               onkeyup="setFavicon(this.value.trim())">
           </div>
         </div>
@@ -180,51 +181,13 @@
           </div>
         </div>
         <label for="connectionServer">Server URL</label>
-        <input class="site-input-small" type="url" id="connectionServer" name="connectionServer" placeholder="Default (55GMS)"
+        <input class="site-input-small" type="url" id="connectionServer" name="connectionServer" placeholder="Default (Purple)"
           spellcheck="false" autocomplete="off">
         <p class="settings-field-note" id="connectionServerStatus" role="status"></p>
         <div class="settings-actions">
           <button class="harry-potter" type="button" onclick="saveConnectionServer();">Save</button>
           <button class="harry-potter harry-potter-secondary" type="button" onclick="resetConnectionServer();">Use
             default</button>
-        </div>
-      </article>
-
-      <article class="settings-card" id="adsCard">
-        <div class="settings-card-header">
-          <i class="fa-solid fa-rectangle-ad" aria-hidden="true"></i>
-          <div>
-            <h2>Ads</h2>
-            <p id="adsCardHint">Choose which ads you see.</p>
-          </div>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Show ads</span>
-          <label class="switch">
-            <input type="checkbox" id="adsEnabled">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Partner banners</span>
-          <label class="switch">
-            <input type="checkbox" id="adsPartner" data-ad-source="partner">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>Google ads</span>
-          <label class="switch">
-            <input type="checkbox" id="adsAdsense" data-ad-source="adsense">
-            <span class="slider round"></span>
-          </label>
-        </div>
-        <div class="settings-toggle-row">
-          <span>55GMS banners</span>
-          <label class="switch">
-            <input type="checkbox" id="adsBanners" data-ad-source="banners">
-            <span class="slider round"></span>
-          </label>
         </div>
       </article>
 
@@ -261,18 +224,12 @@
             <dd>3.1.0</dd>
           </div>
           <div>
-            <dt>Support</dt>
-            <dd><a href="https://discord.gg/vV7mkcPhMy">Discord</a></dd>
-          </div>
-          <div>
             <dt>Privacy</dt>
             <dd><a href="/privacy">Privacy Policy</a></dd>
           </div>
         </dl>
       </article>
-      <div class="site-ad site-ad--box"><div data-55gms-ad></div></div>
     </section>
-    <div class="site-ad"><div data-55gms-ad></div></div>
   </main>
 
   <div class="settings-modal" id="importConfirmModal" aria-hidden="true">

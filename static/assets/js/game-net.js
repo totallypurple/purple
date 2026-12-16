@@ -83,7 +83,7 @@
   // page's <base>) goes to that site, or stays in the game folder when it
   // starts with one of data-local's prefixes; a server on a subdomain of
   // this page's host ("2.<host>") becomes the same subdomain of that site.
-  const SITE_PATHS = /^\/(assets|api|misc|img|_ads)\//;
+  const SITE_PATHS = /^\/(assets|api|misc|img)\//;
   const remap = (url) => {
     if (!root || !url) return url;
     const base = new URL(document.baseURI);

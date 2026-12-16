@@ -2,6 +2,7 @@ var harryPotterElement;
 var pendingImportFile = null;
 
 var siteThemes = {
+  purple: "Purple",
   blue: "Blue",
   legacy: "Legacy",
   midnight: "Midnight",
@@ -12,7 +13,7 @@ var siteThemes = {
 
 function getSafeTheme(theme) {
   if (theme === "classic") return "legacy";
-  return siteThemes[theme] ? theme : "legacy";
+  return siteThemes[theme] ? theme : "purple";
 }
 
 function setSiteTheme(theme) {
@@ -22,7 +23,7 @@ function setSiteTheme(theme) {
 }
 
 (function applySavedTheme() {
-  var savedTheme = localStorage.getItem("siteTheme") || "legacy";
+  var savedTheme = localStorage.getItem("siteTheme") || "purple";
   document.documentElement.dataset.theme = getSafeTheme(savedTheme);
 })();
 
@@ -39,7 +40,7 @@ if (tab) {
 
 var settingsDefaultTab = {
   title: "Google",
-  icon: "/img/favicon.ico",
+  icon: "/img/purple-mark.svg",
 };
 
 function setTitle(title = "") {
@@ -222,7 +223,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  setupAdSettings();
   setupImportDialog();
   setupConnectionServer();
 });
@@ -294,90 +294,7 @@ function saveConnectionServer() {
 function resetConnectionServer() {
   localStorage.removeItem(CONNECTION_SERVER_KEY);
   document.getElementById("connectionServer").value = "";
-  showConnectionServerStatus("Using the 55GMS server.");
-}
-
-// Ads card: premium accounts pick their ads (read by adChoices() in
-// script.js); everyone else sees the switches locked on.
-function setupAdSettings() {
-  var enabled = document.getElementById("adsEnabled");
-  if (!enabled) return;
-
-  // A Codespace shows no ads, so there is nothing to choose.
-  if (typeof inCodespace === "function" && inCodespace()) {
-    document.getElementById("adsCard").style.display = "none";
-    return;
-  }
-
-  var sources = Array.from(document.querySelectorAll("[data-ad-source]"));
-  var switches = [enabled].concat(sources);
-  var storedPremium = localStorage.getItem("premium");
-  var premium = storedPremium === "true" || storedPremium === "1";
-
-  if (!premium) {
-    switches.forEach(function (input) {
-      input.checked = true;
-      input.disabled = true;
-      var row = input.closest(".settings-toggle-row");
-      row.classList.add("settings-toggle-locked");
-      row.setAttribute("data-tooltip", "Upgrade to premium");
-      // Disabled inputs are skipped by the keyboard, so the row carries the hint.
-      row.tabIndex = 0;
-      row.setAttribute(
-        "aria-label",
-        row.querySelector("span").textContent +
-          ": upgrade to premium to change",
-      );
-    });
-    var hint = document.getElementById("adsCardHint");
-    hint.textContent =
-      "Premium accounts can turn ads off or pick which ones show.";
-    // Only a server that sells premium gets the link: it answers this with
-    // the plan (200) or asks for a sign-in (401). Anything else has none.
-    fetch("/api/billing/status")
-      .then(function (response) {
-        if (response.status !== 200 && response.status !== 401) return;
-        var link = document.createElement("a");
-        link.href = "/premium";
-        link.textContent = "Get premium";
-        hint.append(" ", link);
-      })
-      .catch(function () {});
-    return;
-  }
-
-  var prefs = null;
-  try {
-    prefs = JSON.parse(localStorage.getItem("adPrefs"));
-  } catch (error) {
-    prefs = null;
-  }
-  prefs = prefs || {};
-
-  function render() {
-    enabled.checked = Boolean(prefs.enabled);
-    sources.forEach(function (input) {
-      input.checked = prefs[input.dataset.adSource] !== false;
-      input.disabled = !prefs.enabled;
-      input
-        .closest(".settings-toggle-row")
-        .classList.toggle("settings-toggle-off", !prefs.enabled);
-    });
-  }
-
-  function save() {
-    prefs.enabled = enabled.checked;
-    sources.forEach(function (input) {
-      prefs[input.dataset.adSource] = input.checked;
-    });
-    localStorage.setItem("adPrefs", JSON.stringify(prefs));
-    render();
-  }
-
-  switches.forEach(function (input) {
-    input.addEventListener("change", save);
-  });
-  render();
+  showConnectionServerStatus("Using the Purple server.");
 }
 
 function setPanicKey() {
@@ -410,7 +327,7 @@ function openHarryPotter() {
       const link = doc.createElement("link");
 
       const name = tabData.title || "Google";
-      const icon = tabData.icon || "/img/favicon.ico";
+      const icon = tabData.icon || "/img/purple-mark.svg";
 
       doc.title = name;
       link.rel = "icon";

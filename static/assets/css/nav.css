@@ -66,6 +66,21 @@
   white-space: nowrap;
 }
 
+.navbar a:first-child::after {
+  content: "3.0";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--site-accent, #a78bfa) 42%, transparent);
+  border-radius: var(--site-radius-pill, 999px);
+  background: color-mix(in srgb, var(--site-accent, #a78bfa) 15%, transparent);
+  color: var(--site-accent-hover, #c4b5fd);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
 .navbar a:first-child:hover {
   color: var(--site-accent-text, #484c51);
   background: var(--site-accent-hover, #f8cd6b);

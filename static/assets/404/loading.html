@@ -48,7 +48,7 @@
           return overlay.querySelector(".loader-" + name);
         };
         try {
-          var theme = localStorage.getItem("siteTheme") || "legacy";
+          var theme = localStorage.getItem("siteTheme") || "purple";
           overlay.dataset.theme = theme === "classic" ? "legacy" : theme;
           var bg = getComputedStyle(overlay).getPropertyValue("--loader-bg");
           if (bg) document.body.style.background = bg;

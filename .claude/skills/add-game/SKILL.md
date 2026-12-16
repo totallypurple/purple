@@ -41,7 +41,7 @@ The game should contain nothing that belongs to the site it came from. The files
 
 1. Look at `_ext/`. It holds everything that came from a host other than the game's own directory. For each file, decide: does the game need it (an engine library from a CDN, a font), or is it the portal's (ad SDKs, `save-sync`, analytics, consent banners)? Delete the portal's files. Move the ones the game needs into the game folder proper and fix the reference, so the page no longer contains `/misc/<folder>/_ext/` paths; those are absolute and would not go through the CDN base.
 2. If the game calls an ad SDK (`grep -ro "PokiSDK\.[a-zA-Z]*\|CrazyGames\.SDK[.a-zA-Z]*\|gdsdk\.[a-zA-Z]*\|YaGames\|famobi\.[a-zA-Z]*"`), it will crash without one. Replace the portal's SDK script with a stand-in that answers every call and shows nothing. [assets/poki-sdk-stub.js](assets/poki-sdk-stub.js) is a working Poki one: copy it to `../assets/misc/<folder>/poki-sdk.js` and point the script tag at it. For other SDKs write the equivalent, resolving the promises the game awaits.
-   **A stand-in never grants a reward.** Its rewarded call must answer "not watched" (Poki `rewardedBreak` resolves `false`, CrazyGames `requestAd("rewarded")` calls `adError`, Yandex `showRewardedVideo` calls `onOpen`/`onClose` but never `onRewarded`, Famobi `rewardedAd` reports `rewardGranted: false`, GameDistribution `showAd("rewarded")` rejects), and never asks the player through `confirm()`. Real rewarded ads come from 55GMS Ads: `scripts/add-ads-sdk.js` (step 6) puts the gms-ads `sdk.min.js` tag in the page, and its adapters replace the stand-in's rewarded call with a real ad that grants the reward only when the ad does. The adapters cover Poki, CrazyGames (v2/v3 SDK), GameDistribution, Yandex and Famobi; keep the stand-in under those globals so they find it. A rewarded path they cannot reach (a Unity template's own `RewardedShow`, a v1 CrazyGames gameframe, another portal) gets a hook in the game's code that calls `GMSAds.showRewardedAd({ placement: "rewarded" })` and sends the reward only when the result has `rewardGranted` (it always resolves, never rejects); `misc/war-the-knights/load.js` in the assets repo is an example. If there is no hook and no adapter, the rewarded call simply fails: that is correct, a free reward is not.
+   **A stand-in never grants a reward.** Its rewarded call must answer "not watched" (Poki `rewardedBreak` resolves `false`, CrazyGames `requestAd("rewarded")` calls `adError`, Yandex `showRewardedVideo` calls `onOpen`/`onClose` but never `onRewarded`, Famobi `rewardedAd` reports `rewardGranted: false`, GameDistribution `showAd("rewarded")` rejects), and never asks the player through `confirm()`. Purple does not serve rewarded ads; do not add a real-ad SDK or a hook that grants a reward after an ad.
 3. Remove tags that point at files that do not exist (`<link rel="manifest">`, missing icons), tracker snippets, and any remaining mention of the source site (`grep -rl <source-domain>`).
    **Online multiplayer games** are the exception for the game's own server addresses: keep (or restore) its WebSocket and server-list URLs pointing at the real servers, and load `/assets/js/game-net.js` in the page's `<head>` before the `<base>`, naming those hosts in `data-sockets` / `data-fetch` and the game's site in `data-origin`. The traffic then goes through the site's Wisp server. The rip may have frozen a live list (servers, lobbies) into a static file: point it back at the original. Read "Games whose own servers still run" in `docs/multiplayer.md`; `static/misc/slither-io/index.html` is the example. A headless check cannot join a match, so say in the report whether you tested play.
 4. Run `node scripts/split-game-files.js <folder>`. jsDelivr refuses files over 20 MB, so anything larger is split into 10 MB `.partN` pieces; keep the JSON it prints, step 5 needs it. If it split anything, the page must be converted to download the parts (Unity: step 5; other engines: write the equivalent with `GameLoader.merge`, or stop and tell the user).
@@ -144,15 +144,15 @@ A game is Unity if it has `createUnityInstance(`, `UnityLoader.instantiate(`, a 
 
 Finish with `node scripts/bump-loader-version.js` so the `?v=` tags carry the current version.
 
-## 6. Wire saves and ads, check, then commit two
+## 6. Wire saves and remove legacy ad tags, check, then commit two
 
-Wire the new pages to cloud saves and to 55GMS Ads' rewarded SDK. All three are idempotent and touch only what needs it:
+Wire the new pages to cloud saves and strip legacy ad placements. The scripts are idempotent:
 
 ```bash
-node scripts/build-save-registry.js && node scripts/add-save-agent.js && node scripts/add-ads-sdk.js
+node scripts/build-save-registry.js && node scripts/add-save-agent.js && node scripts/remove-ads.js
 ```
 
-`add-ads-sdk.js` reads the game's files in `../assets` to fill the tag's `data-compat` with the stand-ins the game both loads and calls a rewarded ad through. Check what it wrote for this game (`grep -n "data-compat" static/misc/<folder>/*.html`): a game with a Poki stand-in and a `rewardedBreak` call should say `poki`, and so on. If it read the game wrong (several portals' code in one build, an obfuscated SDK, a hook in the game's own code), add the folder to the `COMPAT` table at the top of the script and run it again.
+`remove-ads.js` strips the site's legacy ad slots and rewarded-ad SDK tags from HTML pages. Keep game-compatible ad stand-ins only when required to prevent the game from crashing; they must never load an ad or grant a reward.
 
 ```bash
 node -e 'JSON.parse(require("node:fs").readFileSync("static/assets/json/load/g.json","utf8"))'
@@ -173,7 +173,7 @@ Fix and rerun until it is clean. Do not call the game working on the strength of
 
 ```bash
 git add static/assets/json/load/g.json static/assets/json/saves.json static/misc/<folder> static/img/videos/preview/<file>.mp4   # the clip only if there is one
-git status --short   # only .html files under static/misc/<folder> and the clip; add anything else the scripts above changed (scripts/add-ads-sdk.js COMPAT, save-agent.js RENAMED)
+git status --short   # only .html files under static/misc/<folder> and the clip; add anything else the scripts above changed (save-agent.js RENAMED)
 git commit -m "feat: list <Game Name> in the catalog and load it from jsDelivr"
 ```
 
@@ -189,7 +189,7 @@ Tell the user, briefly:
 - whether it got a Poki preview clip, and if not, why (no Poki page, no clip on it)
 - the two commit hashes, and which repo each is in
 - what was removed or replaced during cleanup (portal SDK swapped for a stub, files split)
-- how rewarded ads reach the game: the `data-compat` it got, a hand-written hook, or none (no rewarded path, or one no adapter covers)
+- whether any ad-compatibility hooks remain and why; Purple does not serve ads or grant ad rewards
 - what the check showed, and anything in it that was not clean
 - whether both repos have been pushed, since the game cannot load on the live site until they have
 - anything the rip could not capture (later levels, missing files) and whether a visible run would help

@@ -3,14 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script src="/assets/js/save-agent.js?v=4"></script>
-  <script
-    src="https://cdn.jsdelivr.net/gh/55gms/gms-ads@b995962daa60e71ea2ab3bdaf6e10f8c6853a7fe/embed/dist/sdk.min.js"
-    integrity="sha384-TshTwF2bDJgpoZFNenR6Wn1Ldh7BMyNG42LqxG2OTTuBEUk0+Nabn9pIPCWz5AIT"
-    crossorigin="anonymous"
-    data-game-id="nowgg"
-    data-compat=""
-  ></script>
-  <script src="/assets/js/loader-ui.js?v=5ihzga0k8a"></script>
+  <script src="/assets/js/loader-ui.js?v=purple3"></script>
   <script src="/assets/js/game-loader.js?v=5ihzga0k8a" data-title="1v1.LOL"></script>
   <script src="/assets/js/game-parts.js?v=5gz9swuael"></script>
   <script>
@@ -21,7 +14,7 @@
     // - Photon (realtime and chat) goes to the 55GMS multiplayer server;
     // - its Google login is the 55GMS account, through POST /api/1v1/token;
     // - its remote config comes from GET /api/1v1/config446;
-    // - its ads are 55GMS Ads and its coin shop is Stripe.
+    // - its coin shop is Stripe; site ads are disabled.
     // Locally: localStorage["gms-mp-base"] = "ws://localhost:8093/api/mp"
     (() => {
       let base = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/mp`;
@@ -125,15 +118,10 @@
         return null;
       };
       // Calls to /api/1v1/fn carry the 55GMS session (the cookie does not reach
-      // every host) and, for rewarded calls, the 55GMS Ads grant for the watch.
-      const REWARDED = /\/api\/1v1\/fn\/(product\/rvCoinPurchase|lootBox\/claimSpinsAsGuest|dailySpins\/consumeRv2|player\/rv)\b/;
-      function gameHeaders(url, headers) {
+      // every host).
+      function gameHeaders(headers) {
         const s = session();
         if (s) headers["X-GMS-Session"] = s;
-        if (REWARDED.test(url) && account.adGrant) {
-          headers["X-GMS-Ad-Grant"] = `${account.adGrant.id}.${account.adGrant.signature}`;
-          account.adGrant = null;
-        }
       }
       function answered(url, status) {
         // Signed out of 55GMS elsewhere, or the token ran out: the next login
@@ -150,7 +138,7 @@
         if (url.includes("/api/1v1/fn/")) {
           const headers = {};
           new Headers(options.headers || {}).forEach((v, k) => (headers[k] = v));
-          gameHeaders(url, headers);
+          gameHeaders(headers);
           options.headers = headers;
           options.credentials = "same-origin";
         }
@@ -169,7 +157,7 @@
         const url = String(this.gmsUrl || "");
         if (url.includes("/api/1v1/fn/")) {
           const headers = {};
-          gameHeaders(url, headers);
+          gameHeaders(headers);
           for (const [k, v] of Object.entries(headers)) this.setRequestHeader(k, v);
           this.addEventListener("load", () => answered(url, this.status));
         }
@@ -204,7 +192,7 @@
         return { close: () => shade.remove(), text: (value) => (p.textContent = value) };
       }
       account.offerPremium = () => {
-        const view = panel("LOL Pass Premium", "The premium pass comes with 55GMS Premium. Get it, then reload the game.", [
+        const view = panel("LOL Pass Premium", "The premium pass comes with Purple Premium. Get it, then reload the game.", [
           ["Get Premium", () => view.close(), `${location.origin}/premium`],
           ["Not now", () => view.close()],
         ]);
@@ -339,46 +327,16 @@
       window.addEventListener("gms-unity-ready", sendConfig);
       window.onUnityReady = () => {};
 
-      // Ads: AdsManager waits for each request to end, and 4.46 has no "no
-      // ad" answer, so every request ends whether or not 55GMS Ads filled it.
-      const bannersOn = () => {
-        try {
-          return typeof adChoices !== "function" || adChoices().banners;
-        } catch {
-          return true;
-        }
-      };
-      const ad = (method, value) => send("PersistantObjects", method, value);
-      // An ad that never settles must not hold the game: give up after a while.
-      const within = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
-      window.initWebRVAd = () => setTimeout(() => ad("OnWebRVReady"), 30);
-      // Before a match: an interstitial, then OnWebInterstitialEnded, which
-      // releases the matchmaking the game held for it.
-      window.requestNewAd = async () => {
-        try {
-          if (window.GMSAds && bannersOn()) {
-            ad("OnWebInterstitialStarted");
-            await within(window.GMSAds.showInterstitial({ placement: "break" }), 45e3);
-          }
-        } catch {}
-        setTimeout(() => ad("OnWebInterstitialEnded", "false"), 50);
-      };
+      // The game expects these callbacks to release matchmaking and its UI.
+      // Complete them without loading or displaying advertisements.
+      const gameEvent = (method, value) => send("PersistantObjects", method, value);
+      window.initWebRVAd = () => setTimeout(() => gameEvent("OnWebRVReady"), 30);
+      window.requestNewAd = () => setTimeout(() => gameEvent("OnWebInterstitialEnded", "false"), 50);
       window.showInter = () => window.requestNewAd();
-      // Rewarded: Started, the ad, then Ended on every outcome (watched,
-      // closed, no fill, blocked); the reward is granted by 55GMS only with
-      // the 55GMS Ads grant, which goes with the game's next rewarded call.
-      window.showWebRVAd = async () => {
-        const t0 = Date.now();
-        setTimeout(() => ad("OnWebRVStarted"), 30);
-        try {
-          const result = await within(window.GMSAds?.showRewardedAd({ placement: "rv", rewardId: "1v1-rv" }), 120e3);
-          if (result?.rewardGranted && result.grant?.id) account.adGrant = result.grant;
-        } catch {}
-        setTimeout(() => {
-          ad("OnWebRVEnded");
-          setTimeout(() => ad("OnWebRVReady"), 50);
-        }, Math.max(0, 90 - (Date.now() - t0)));
-      };
+      window.showWebRVAd = () => setTimeout(() => {
+        gameEvent("OnWebRVEnded");
+        setTimeout(() => gameEvent("OnWebRVReady"), 50);
+      }, 50);
       window.showAds = () => {};
       window.hideAds = () => {};
       window.impl = { initalizeCpmStar() {}, injectAdsCss() {}, createAds() {} };

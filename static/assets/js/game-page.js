@@ -1,9 +1,6 @@
-// Lays out a game page (/misc/play/): the game, three ad boxes and tiles of
-// random games on a grid of square cells that spans the window. The cell size
-// and the number of columns and rows come from the window's width and height,
-// and the last row holds the banner ad. The page ships only the game frame
-// inside #gamepage; the look is in gameframe.css. Runs at the end of <body>,
-// so the ad slots exist before script.js loads the ads embed for them.
+// Lays out a game page (/misc/play/): the game and tiles of random games on a
+// grid of square cells that spans the window. The page ships only the game
+// frame inside #gamepage; the look is in gameframe.css.
 (() => {
   const page = document.getElementById("gamepage");
   const frame = document.getElementById("gameframe");
@@ -16,22 +13,7 @@
   const GAME_RATIO = 1.8; // columns of the game for each of its rows
   const GAME_TALL_RATIO = 1.6; // the same, when the window has the height
   const ROWS_UNDER_GAME = 4; // at most: the game stays the main thing
-  const SHORT_ROWS = 4; // a window that fits no more gives them all to the game
-  const AD_FULL_WIDTH = 1700; // the window width at which an ad is its own size
-  const AD_MIN_SCALE = 0.6;
-  const AD_MAX_SCALE = 1.15;
-
-  const showAds = typeof adChoices !== "function" || adChoices().banners;
-  // The box ads are 250x250, scaled to fill a frame the size of a big tile.
-  const ads = {
-    left: { width: 160, height: 600 },
-    box: { width: 250, height: 250, square: true },
-    box2: { width: 250, height: 250, square: true },
-    wide: { width: 728, height: 90 },
-  };
-  // The embed scans the page once, so an ad that has no place in the first
-  // layout is never asked for.
-  let adsOpen = true;
+  const SHORT_ROWS = 4;
 
   const bigTiles = [createTile(true), createTile(true)];
   const tiles = [];
@@ -45,31 +27,6 @@
       page.append(tile);
     }
     return tile;
-  }
-
-  function createAd(ad) {
-    ad.box = document.createElement("div");
-    ad.box.className = ad.square ? "ad-box ad-box--square" : "ad-box";
-    ad.fit = document.createElement("div");
-    ad.fit.className = "ad-fit";
-    const slot = document.createElement("div");
-    slot.setAttribute("data-55gms-ad", "");
-    slot.setAttribute("data-size", `${ad.width}x${ad.height}`);
-    ad.fit.append(slot);
-    ad.box.append(ad.fit);
-    page.append(ad.box);
-    // The embed hides a slot it has no ad for. Its box goes too, and tiles
-    // take the cells.
-    new MutationObserver(() => {
-      const current = ad.fit.querySelector("[data-55gms-ad]");
-      if (ad.dead || !current || current.style.display !== "none") return;
-      ad.dead = true;
-      layout();
-    }).observe(ad.fit, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["style"],
-    });
   }
 
   function setArea(element, area) {
@@ -119,10 +76,6 @@
     return best || { cols: 6, cell: cellFor(6), rows: 0 };
   }
 
-  function wanted(ad) {
-    return showAds && !ad.dead && Boolean(ad.box || adsOpen);
-  }
-
   function arrange(width) {
     const phone = width < PHONE_WIDTH;
     const stacked = width < STACKED_WIDTH;
@@ -137,47 +90,19 @@
       rows: fitRows,
     } = pickCells(width - pad * 2, height, gap, stacked);
 
-    // Ads shrink with the window, so on a small screen they leave the room to
-    // the game. The tiles keep their size. A stacked page fits its ads to the
-    // cells it gives them.
-    const adScale = stacked
-      ? AD_MAX_SCALE
-      : Math.min(AD_MAX_SCALE, Math.max(AD_MIN_SCALE, width / AD_FULL_WIDTH));
-    const span = (count) => count * cell + (count - 1) * gap;
-    const cellsFor = (size) => (size + gap) / (cell + gap);
-
-    const placed = { left: null, box: null, box2: null, wide: null };
     const big = [null, null];
     let game;
     let rows;
     let board;
 
     if (stacked) {
-      // The game, the box ad beside columns of tiles, two rows of tiles, then
-      // the banner.
       const gameRows = Math.max(3, Math.round(cols * 0.5));
-      const boxRows = wanted(ads.box) ? 3 : 0;
-      rows = gameRows + boxRows + 2 + (wanted(ads.wide) ? 1 : 0);
+      rows = gameRows + 2;
       board = createBoard(cols, rows);
       game = board.take(1, 1, cols, gameRows);
-      if (boxRows) placed.box = board.take(1, gameRows + 1, 3, 3);
-      big[0] = board.take(1, gameRows + boxRows + 1, 2, 2);
-      if (wanted(ads.wide)) {
-        const wide = Math.min(8, cols);
-        const start = 1 + Math.floor((cols - wide) / 2);
-        placed.wide = board.take(start, rows, wide, 1);
-      }
+      big[0] = board.take(1, gameRows + 1, 2, 2);
     } else {
-      // The game in the middle with as many columns to its left as to its
-      // right (the right gets the odd one). A wide window has a skyscraper on
-      // the left; a narrower one (a Chromebook's 1366px) has a second box ad
-      // there instead, so a page never shows more than three ads. The box
-      // ads are the size of a big tile, with the big tiles under them.
-      // The game gets about two thirds of the columns, and all but six in a
-      // wide window; a short window narrows it to keep its shape. The banner
-      // has the window's last row, unless the window is so short that the
-      // game needs it: then the banner is the first thing below the fold.
-      const middle = Math.max(cols - 6, Math.round(cols * 0.66));
+      const middle = Math.max(6, Math.round(cols * 0.68));
       const gameRows = Math.min(
         Math.max(3, Math.round(middle / GAME_TALL_RATIO)),
         Math.max(3, fitRows > SHORT_ROWS ? fitRows - 1 : fitRows),
@@ -188,62 +113,25 @@
       );
       if ((cols - gameCols) % 2 && gameCols < middle) gameCols++;
       const leftCols = Math.floor((cols - gameCols) / 2);
-      const left = wanted(ads.left) && cols >= 16 && leftCols >= 2;
-      // The box ad goes beside the game, or under it when the side is too
-      // narrow.
-      const rightCols = cols - gameCols - leftCols;
-      const boxSize = 2;
-      const boxBeside = rightCols >= boxSize;
-      const boxBelow = wanted(ads.box) && !boxBeside;
       rows = Math.min(
-        Math.max(fitRows, gameRows + (boxBelow ? boxSize + 1 : 1)),
+        Math.max(fitRows, gameRows + 1),
         gameRows + ROWS_UNDER_GAME,
       );
       board = createBoard(cols, rows);
       const gameCol = leftCols + 1;
-      const side = gameCol + gameCols;
       game = board.take(gameCol, 1, gameCols, gameRows);
-      if (left) {
-        placed.left = board.take(1, 1, 2, Math.min(rows - 1, 6));
-      }
-      if (!left && wanted(ads.box2) && leftCols >= boxSize) {
-        // Above the banner's row, as the big tiles are.
-        placed.box2 = board.take(1, 1, boxSize, boxSize, rows - 1);
-      }
-      if (wanted(ads.box)) {
-        placed.box = board.take(
-          cols - boxSize + 1,
-          boxBeside ? 1 : gameRows + 1,
-          boxSize,
-          boxSize,
-        );
-      }
-      if (wanted(ads.wide)) {
-        const wide = Math.min(
-          cols,
-          Math.ceil(cellsFor(ads.wide.width * adScale)),
-        );
-        const start = gameCol + Math.floor((gameCols - wide) / 2);
-        placed.wide = board.take(
-          Math.min(Math.max(1, start), cols - wide + 1),
-          rows,
-          wide,
-          1,
-        );
-      }
-      // Big tiles keep clear of the last row, which is the banner's.
       const spots = [
-        [cols - boxSize + 1, boxSize + 1],
-        [side, 1],
         [1, 1],
-        [1, boxSize + 1],
         [cols - 1, 1],
         [1, gameRows + 1],
+        [cols - 1, gameRows + 1],
+        [gameCol, gameRows + 1],
+        [gameCol + 2, gameRows + 1],
       ];
       for (const [col, row] of spots) {
         const slot = big.indexOf(null);
         if (slot === -1) break;
-        big[slot] = board.take(col, row, 2, 2, rows - 1);
+        big[slot] = board.take(col, row, 2, 2);
       }
     }
 
@@ -256,33 +144,6 @@
     // 1vw, as the bar and the border were drawn before the grid.
     const unit = Math.max(width / 100, phone ? 8 : 10);
     frame.style.setProperty("--u", `${unit}px`);
-
-    for (const [name, ad] of Object.entries(ads)) {
-      const area = placed[name];
-      if (!area) {
-        if (ad.box) ad.box.hidden = true;
-        continue;
-      }
-      if (!ad.box) createAd(ad);
-      ad.box.hidden = false;
-      setArea(ad.box, area);
-      // A square ad fills its frame; the others keep to the window's
-      // scale.
-      const scale = Math.min(
-        span(area.cols) / ad.width,
-        span(area.rows) / ad.height,
-        ad.square ? Infinity : adScale,
-      );
-      const fitWidth = Math.floor(ad.width * scale);
-      const fitHeight = Math.floor(ad.height * scale);
-      ad.fit.style.width = `${fitWidth}px`;
-      ad.fit.style.height = `${fitHeight}px`;
-      // A Google ad is a fixed size in pixels; the stylesheet scales it by
-      // these to fill the box.
-      ad.fit.style.setProperty("--ad-scale-x", fitWidth / ad.width);
-      ad.fit.style.setProperty("--ad-scale-y", fitHeight / ad.height);
-    }
-    adsOpen = false;
 
     bigTiles.forEach((tile, index) => {
       tile.hidden = !big[index];
@@ -438,130 +299,4 @@
       showCover([]);
       console.error("Could not load more games", error);
     });
-})();
-
-// Rewarded ads: the game asks for one over postMessage, and ads.js only shows
-// something once video.min.js, the ad config, a session and any partner tag
-// have loaded, which can take seconds and looks like a frozen game. So the
-// page answers the click at once with a notice over the game, and takes it
-// down when the ad's own dialog opens or the answer goes back to the game.
-(() => {
-  const game = document.getElementById("iframe");
-  if (!game) return;
-
-  const GIVE_UP_MS = 20000; // nothing yet: the ad is not coming
-  const NOTE_MS = 2500; // how long "no ad" stays up
-  const MISSED = ["no_fill", "unavailable", "error", "timeout"];
-
-  let notice = null;
-  let text = null;
-  let pending = null; // { id, source, onReply, timer }
-  let noteTimer = 0;
-
-  function build() {
-    notice = document.createElement("div");
-    notice.className = "ad-wait";
-    notice.setAttribute("role", "status");
-    notice.setAttribute("aria-live", "polite");
-    if (typeof notice.showPopover === "function") notice.popover = "manual";
-    const spin = document.createElement("span");
-    spin.className = "ad-wait-spin";
-    text = document.createElement("span");
-    notice.append(spin, text);
-    document.body.append(notice);
-  }
-
-  // Centred on the game, or on the screen while the game is in fullscreen.
-  // As a popover it sits in the top layer, above a fullscreen frame.
-  function open(message, busy) {
-    if (!notice) build();
-    text.textContent = message;
-    notice.classList.toggle("is-busy", busy);
-    const full = document.fullscreenElement === game;
-    const box = full
-      ? { left: 0, top: 0, width: innerWidth, height: innerHeight }
-      : game.getBoundingClientRect();
-    notice.style.left = `${box.left + box.width / 2}px`;
-    notice.style.top = `${box.top + box.height / 2}px`;
-    notice.hidden = false;
-    if (notice.popover && !notice.matches(":popover-open")) {
-      try {
-        notice.showPopover();
-      } catch (_e) {
-        /* already open */
-      }
-    }
-  }
-
-  function close() {
-    clearTimeout(noteTimer);
-    if (!notice) return;
-    if (notice.popover && notice.matches(":popover-open")) notice.hidePopover();
-    notice.hidden = true;
-  }
-
-  function settle(missed) {
-    if (!pending) return;
-    clearTimeout(pending.timer);
-    try {
-      pending.source.removeEventListener("message", pending.onReply);
-    } catch (_e) {
-      /* the game went away */
-    }
-    pending = null;
-    if (!missed) return close();
-    open("No ad is available right now. Try again later.", false);
-    noteTimer = setTimeout(close, NOTE_MS);
-  }
-
-  // ads.js opens its consent prompt and the ad itself as a dialog labelled
-  // "Advertisement" on this page.
-  new MutationObserver((records) => {
-    if (!pending) return;
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (
-          node.nodeType === 1 &&
-          node.getAttribute("aria-label") === "Advertisement"
-        )
-          return settle(false);
-      }
-    }
-  }).observe(document.body, { childList: true });
-
-  window.addEventListener("message", (e) => {
-    const data = e.data;
-    if (
-      !data ||
-      data.gmsAds !== 1 ||
-      data.kind !== "req" ||
-      data.method !== "showRewarded"
-    )
-      return;
-    if (
-      !e.source ||
-      e.source !== game.contentWindow ||
-      typeof data.id !== "string"
-    )
-      return;
-    if (pending) settle(false);
-    clearTimeout(noteTimer);
-    const id = data.id;
-    // The answer goes to the game's window; it is on this origin, so the
-    // page can hear it there too and knows when the request is over.
-    const onReply = (reply) => {
-      const r = reply.data;
-      if (!r || r.gmsAds !== 1 || r.kind !== "res" || r.id !== id) return;
-      const status = r.ok && r.result ? r.result.status : "error";
-      settle(MISSED.includes(status));
-    };
-    pending = { id, source: e.source, onReply, timer: 0 };
-    try {
-      e.source.addEventListener("message", onReply);
-    } catch (_e) {
-      /* another origin: the dialog or the time limit takes the notice down */
-    }
-    pending.timer = setTimeout(() => settle(true), GIVE_UP_MS);
-    open("Loading ad…", true);
-  });
 })();
