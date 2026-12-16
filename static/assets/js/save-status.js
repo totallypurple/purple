@@ -81,7 +81,7 @@
           "error",
           "fa-plug-circle-xmark",
           "Offline",
-          "Couldn't reach 55GMS. The save is kept here. Click to try again.",
+          "Couldn't reach Purple. The save is kept here. Click to try again.",
         );
       case "failed":
       case "error":

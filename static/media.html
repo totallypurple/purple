@@ -23,15 +23,15 @@
   <meta name="google" content="notranslate" />
   <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=7" />
   <link rel="stylesheet" href="/assets/css/nav.css?v=7" />
-  <link rel="stylesheet" type="text/css" href="/misc/media/css/media.css?v=3" />
-  <title>Google</title>
+  <link rel="stylesheet" type="text/css" href="/misc/media/css/media.css?v=4" />
+  <title>Movies &amp; TV - Purple 3.0</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Rednotsus" />
   <meta http-equiv="Cache-control" content="public">
   <script src="/assets/js/script.js?v=28"></script>
 
-  <script src="/misc/media/js/homepage.js?v=3"></script>
-  <script src="/misc/media/js/search.js?v=3"></script>
+  <script src="/misc/media/js/homepage.js?v=4"></script>
+  <script src="/misc/media/js/search.js?v=4"></script>
   <script src="/assets/js/easteregg.min.js" async></script>
 </head>
 
@@ -47,43 +47,28 @@
       <a href="/profile"><i class="fa-solid fa-user"></i></a>
     </div>
   </nav>
-  <br>
   <h1>Movies/TV</h1>
-  <input tag="searchbar" placeholder="Enter the Movie/TV Name and press Enter!" class="form__input" autocomplete="off">
-  <h5 id="cooldownNotice" style="display: none;">Hold on! You're on cooldown.</h5><br><br>
-  <br>
+  <input tag="searchbar" placeholder="Search movies and TV shows" class="form__input" autocomplete="off"
+    aria-label="Search movies and TV shows">
+  <h5 id="cooldownNotice" style="display: none;">Hold on! You're on cooldown.</h5>
   <main id="bigDiv">
-    <h3 class="title">Trending</h3>
-    <div id="game-container">
-      <p id="text"></p>
-    </div>
-    <div class="title-container">
-      <h3 class="title">Latest Movies &nbsp;&nbsp;
-      </h3>
-    </div>
-    <div class="scroll-container-wrapper">
-      <div class="scroll-container" id="movie-scroll-container">
-        <div id="movie-container">
-          <p id="text"></p>
-        </div>
-      </div>
-    </div>
-    <div class="title-container">
-      <h3 class="title">Latest TV Shows
-      </h3>
-    </div>
-    <div class="scroll-container-wrapper">
-      <div class="scroll-container" id="tv-scroll-container">
-        <div id="tv-container">
-          <p id="text"></p>
-        </div>
-      </div>
-    </div>
+    <section class="media-section">
+      <h2 class="title">Trending</h2>
+      <div class="media-grid" id="game-container"></div>
+    </section>
+    <section class="media-section">
+      <h2 class="title">Latest Movies</h2>
+      <div class="media-grid" id="movie-container"></div>
+    </section>
+    <section class="media-section">
+      <h2 class="title">Latest TV Shows</h2>
+      <div class="media-grid" id="tv-container"></div>
+    </section>
   </main>
 
   <div class="attribution">
     Images and Titles provided by
-    <a href="https://www.themoviedb.org/"><img loading="eager" src="/img/tmdb.svg" alt="TMDB Logo"
+    <a href="https://www.themoviedb.org/" rel="noopener noreferrer"><img loading="eager" src="/img/tmdb.svg" alt="TMDB Logo"
         style="height: 20px; vertical-align: middle;"></a>
   </div>
 </body>

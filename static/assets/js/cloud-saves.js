@@ -1520,7 +1520,7 @@ window.GMSSaves = (() => {
         "offline",
         navigator.onLine === false
           ? "Waiting for connection"
-          : "Couldn't reach 55GMS",
+          : "Couldn't reach Purple",
       );
     }
     const data = await response.json().catch(() => ({}));

@@ -1,269 +1,194 @@
 let tmdbAccessible = null;
 const CACHE_KEY = "tmdb_accessibility";
-const CACHE_DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days
+const CACHE_DURATION = 30 * 24 * 60 * 60 * 1000;
 
 async function checkTmdbAccess() {
   if (tmdbAccessible !== null) return tmdbAccessible;
 
-  const cached = localStorage.getItem(CACHE_KEY);
-  if (cached) {
-    const { value, timestamp } = JSON.parse(cached);
-    if (Date.now() - timestamp < CACHE_DURATION) {
-      tmdbAccessible = value;
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (
+      cached &&
+      Number.isFinite(cached.timestamp) &&
+      Date.now() - cached.timestamp < CACHE_DURATION
+    ) {
+      tmdbAccessible = Boolean(cached.value);
       return tmdbAccessible;
     }
+  } catch {
+    // Storage can be unavailable in private browsing; probe the API instead.
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
     const [apiResponse, imageResponse] = await Promise.all([
       fetch(
         "https://api.themoviedb.org/3/configuration?api_key=9a2954cb0084e80efa20b3729db69067",
-        {
-          method: "HEAD",
-          signal: controller.signal,
-        }
+        { method: "HEAD", signal: controller.signal },
       ),
       fetch("https://image.tmdb.org/t/p/w92/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg", {
         method: "HEAD",
         signal: controller.signal,
       }),
     ]);
-    clearTimeout(timeoutId);
     tmdbAccessible = apiResponse.ok && imageResponse.ok;
-  } catch (error) {
+  } catch {
+    console.info("[Media] Direct TMDB access unavailable; using the site proxy.");
     tmdbAccessible = false;
+  } finally {
+    clearTimeout(timeoutId);
   }
 
-  localStorage.setItem(
-    CACHE_KEY,
-    JSON.stringify({
-      value: tmdbAccessible,
-      timestamp: Date.now(),
-    })
-  );
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ value: tmdbAccessible, timestamp: Date.now() }),
+    );
+  } catch {
+    // The result remains available for this page even if it cannot be cached.
+  }
 
   return tmdbAccessible;
 }
 
-async function displayPopular() {
-  let url = "https://api.themoviedb.org/3/trending/all/week?api_key=d93115754010beb32ae8956c26dbc590";
-  const isAccessible = await checkTmdbAccess();
-  if (!isAccessible) {
-    url = `/api/music/url=${encodeURIComponent(url)}`;
+function renderMediaCard(movie, container, viaServer = false) {
+  if (!movie || movie.id == null) return false;
+  if (movie.media_type && !["movie", "tv"].includes(movie.media_type))
+    return false;
+
+  const type =
+    movie.media_type === "tv" || (!movie.media_type && movie.first_air_date)
+      ? "tv"
+      : "movie";
+  const title = movie.title || movie.name || "Untitled";
+  const card = document.createElement("a");
+  card.className = "card";
+  card.href = `/misc/media/${type}.html?id=${encodeURIComponent(movie.id)}`;
+  card.setAttribute("aria-label", `Watch ${title}`);
+
+  const imageContainer = document.createElement("div");
+  imageContainer.className = "image-container";
+  if (movie.poster_path) {
+    const posterUrl = `https://image.tmdb.org/t/p/w500/${movie.poster_path}`;
+    const image = document.createElement("img");
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.alt = `${title} poster`;
+    image.src = viaServer
+      ? `/api/music/url=${encodeURIComponent(posterUrl)}`
+      : posterUrl;
+    image.addEventListener("error", () => {
+      image.replaceWith(createPosterPlaceholder());
+    });
+    imageContainer.append(image);
+  } else {
+    imageContainer.append(createPosterPlaceholder());
   }
 
-  const response = await fetch(url);
-  const data = await response.json();
-  const popular = data.results;
+  const playButton = document.createElement("span");
+  playButton.className = "play-button";
+  playButton.setAttribute("aria-hidden", "true");
+  imageContainer.append(playButton);
 
-  const gameContainer = document.getElementById("game-container");
-  gameContainer.innerHTML = "";
-  popular.forEach(function (movie) {
-    let poster;
-    if (movie.poster_path === null || !movie.poster_path) {
-      return;
-    } else {
-      let posterUrl = "https://image.tmdb.org/t/p/w500/" + movie.poster_path;
-      if (!isAccessible) {
-        poster = "/api/music/url=" + encodeURIComponent(posterUrl);
-      } else {
-        poster = posterUrl;
-      }
-    }
+  const itemName = document.createElement("span");
+  itemName.className = "item-name";
+  itemName.textContent = title;
+  imageContainer.append(itemName);
 
-    let gameHtml;
-    let rating = Math.round(movie.vote_average * 10) / 10;
-    let year = movie.release_date ? movie.release_date.slice(0, 4) : "N/A";
-    if (movie.media_type === "tv") {
-      year = movie.first_air_date ? movie.first_air_date.slice(0, 4) : "N/A";
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <div class="image-container">
-          <a href='/misc/media/tv.html?id=${movie.id}'"> 
-            <div class="image-container">
-              <img loading="eager" src="${poster}" style="border-radius: 10px">
-              <div class="play-button"></div>
-              <p class="item-name">${movie.name || movie.title}</p> 
-            </div>
-          </a>
-        </div>
-      </div>`;
-    } else if (movie.media_type === "movie") {
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <a href="/misc/media/movie.html?id=${movie.id}"> 
-          <div class="image-container">
-            <img loading="eager" src="${poster}" style="border-radius: 10px">
-            <div class="play-button"></div>
-            <p class="item-name">${movie.name || movie.title}</p> 
-          </div>
-        </a>
-      </div>`;
-    }
-    gameContainer.insertAdjacentHTML("beforeend", gameHtml);
-  });
-}
-async function displayMovies() {
-  let url = "https://api.themoviedb.org/3/trending/movie/day?language=en-US&api_key=9a2954cb0084e80efa20b3729db69067";
-  const isAccessible = await checkTmdbAccess();
-  if (!isAccessible) {
-    url = `/api/music/url=${encodeURIComponent(url)}`;
+  const rating = Number(movie.vote_average);
+  if (movie.vote_average != null && Number.isFinite(rating)) {
+    const badge = document.createElement("span");
+    badge.className = "rating";
+    badge.textContent = `★ ${Math.round(rating * 10) / 10}`;
+    imageContainer.append(badge);
   }
 
-  const response = await fetch(url);
-  const data = await response.json();
-  const popular = data.results;
-
-  const gameContainer = document.getElementById("movie-container");
-  gameContainer.innerHTML = "";
-  popular.forEach(function (movie) {
-    let poster;
-    if (movie.poster_path === null || !movie.poster_path) {
-      return;
-    } else {
-      let posterUrl = "https://image.tmdb.org/t/p/w500/" + movie.poster_path;
-      if (!isAccessible) {
-        poster = "/api/music/url=" + encodeURIComponent(posterUrl);
-      } else {
-        poster = posterUrl;
-      }
-    }
-
-    let gameHtml;
-    let rating = Math.round(movie.vote_average * 10) / 10;
-    let year = movie.release_date ? movie.release_date.slice(0, 4) : "N/A";
-    if (movie.media_type === "tv") {
-      year = movie.first_air_date ? movie.first_air_date.slice(0, 4) : "N/A";
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <div class="image-container">
-          <a href='/misc/media/tv.html?id=${movie.id}'"> 
-            <div class="image-container">
-              <img loading="eager" src="${poster}" style="border-radius: 10px">
-              <div class="play-button"></div>
-              <p class="item-name">${movie.name || movie.title}</p> 
-            </div>
-          </a>
-        </div>
-      </div>`;
-    } else if (movie.media_type === "movie") {
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <a href='/misc/media/movie.html?id=${movie.id}'"> 
-          <div class="image-container">
-            <img loading="eager" src="${poster}" style="border-radius: 10px">
-            <div class="play-button"></div>
-            <p class="item-name">${movie.name || movie.title}</p> 
-          </div>
-        </a>
-      </div>`;
-    }
-    gameContainer.insertAdjacentHTML("beforeend", gameHtml);
-  });
-}
-async function displayTV() {
-  let url = "https://api.themoviedb.org/3/trending/tv/day?language=en-US&api_key=d93115754010beb32ae8956c26dbc590";
-  const isAccessible = await checkTmdbAccess();
-  if (!isAccessible) {
-    url = `/api/music/url=${encodeURIComponent(url)}`;
+  const date = movie.release_date || movie.first_air_date;
+  if (date) {
+    const year = document.createElement("span");
+    year.className = "year";
+    year.textContent = date.slice(0, 4);
+    imageContainer.append(year);
   }
 
-  const response = await fetch(url);
-  const data = await response.json();
-  const popular = data.results;
-
-  const gameContainer = document.getElementById("tv-container");
-
-  popular.forEach(function (movie) {
-    let poster;
-    if (movie.poster_path === null || !movie.poster_path) {
-      return;
-    } else {
-      let posterUrl = "https://image.tmdb.org/t/p/w500/" + movie.poster_path;
-      if (!isAccessible) {
-        poster = "/api/music/url=" + encodeURIComponent(posterUrl);
-      } else {
-        poster = posterUrl;
-      }
-    }
-
-    let gameHtml;
-    let rating = Math.round(movie.vote_average * 10) / 10;
-    let year = movie.release_date ? movie.release_date.slice(0, 4) : "N/A";
-    if (movie.media_type === "tv") {
-      year = movie.first_air_date ? movie.first_air_date.slice(0, 4) : "N/A";
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <div class="image-container">
-          <a href='/misc/media/tv.html?id=${movie.id}'"> 
-            <div class="image-container">
-              <img loading="eager" src="${poster}" style="border-radius: 10px">
-              <div class="play-button"></div>
-              <p class="item-name">${movie.name || movie.title}</p> 
-            </div>
-          </a>
-        </div>
-      </div>`;
-    } else if (movie.media_type === "movie") {
-      gameHtml = `<div class="card" style="padding-top: 5px">
-        <div class="rating">★ ${rating}</div>
-        <div class="year">${year}</div>
-        <a href="/misc/media/movie.html?id=${movie.id}"> 
-          <div class="image-container">
-            <img loading="eager" src="${poster}" style="border-radius: 10px">
-            <div class="play-button"></div>
-            <p class="item-name">${movie.name || movie.title}</p> 
-          </div>
-        </a>
-      </div>`;
-    }
-    gameContainer.insertAdjacentHTML("beforeend", gameHtml);
-  });
+  card.append(imageContainer);
+  container.append(card);
+  return true;
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  displayPopular();
-  displayMovies();
-  displayTV();
-  startAutoScroll();
+function createPosterPlaceholder() {
+  const placeholder = document.createElement("div");
+  placeholder.className = "poster-placeholder";
+  placeholder.textContent = "No poster";
+  return placeholder;
+}
+
+function showMediaMessage(container, message, className) {
+  const notice = document.createElement("p");
+  notice.className = className;
+  notice.textContent = message;
+  container.replaceChildren(notice);
+}
+
+async function loadTitles(url, containerId, viaServer) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  showMediaMessage(container, "Loading titles...", "media-loading");
+
+  try {
+    const requestUrl = viaServer
+      ? `/api/music/url=${encodeURIComponent(url)}`
+      : url;
+    const response = await fetch(requestUrl);
+    if (!response.ok) throw new Error(`TMDB returned HTTP ${response.status}`);
+
+    const data = await response.json();
+    const titles = Array.isArray(data.results) ? data.results : [];
+    let rendered = 0;
+    for (const title of titles) {
+      if (renderMediaCard(title, container, viaServer)) rendered++;
+    }
+    if (!rendered) showMediaMessage(container, "No titles found.", "no-results");
+  } catch (error) {
+    console.error(`[Media] Could not load ${containerId}.`, error);
+    showMediaMessage(
+      container,
+      "Titles could not be loaded. Please try again later.",
+      "media-error",
+    );
+  }
+}
+
+function displayPopular(viaServer) {
+  return loadTitles(
+    "https://api.themoviedb.org/3/trending/all/week?api_key=d93115754010beb32ae8956c26dbc590",
+    "game-container",
+    viaServer,
+  );
+}
+
+function displayMovies(viaServer) {
+  return loadTitles(
+    "https://api.themoviedb.org/3/trending/movie/day?language=en-US&api_key=9a2954cb0084e80efa20b3729db69067",
+    "movie-container",
+    viaServer,
+  );
+}
+
+function displayTV(viaServer) {
+  return loadTitles(
+    "https://api.themoviedb.org/3/trending/tv/day?language=en-US&api_key=d93115754010beb32ae8956c26dbc590",
+    "tv-container",
+    viaServer,
+  );
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const viaServer = !(await checkTmdbAccess());
+  await Promise.all([
+    displayPopular(viaServer),
+    displayMovies(viaServer),
+    displayTV(viaServer),
+  ]);
 });
-
-function startAutoScroll() {
-  const scrollContainers = document.querySelectorAll(".scroll-container");
-
-  scrollContainers.forEach((container) => {
-    let scrollInterval;
-
-    const startScrolling = () => {
-      scrollInterval = setInterval(() => {
-        if (
-          container.scrollLeft + container.clientWidth >=
-          container.scrollWidth
-        ) {
-          container.scrollTo({ left: 0, behavior: "smooth" });
-        } else {
-          container.scrollBy({
-            left: container.clientWidth,
-            behavior: "smooth",
-          });
-        }
-      }, 5000);
-    };
-
-    const stopScrolling = () => {
-      clearInterval(scrollInterval);
-    };
-
-    container.addEventListener("mouseenter", stopScrolling);
-    container.addEventListener("mouseleave", startScrolling);
-
-    startScrolling();
-  });
-}

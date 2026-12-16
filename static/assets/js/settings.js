@@ -265,7 +265,7 @@ function setupConnectionServer() {
   var saved = localStorage.getItem(CONNECTION_SERVER_KEY) || "";
   input.value = saved;
   showConnectionServerStatus(
-    saved ? "Using your server." : "Using the 55GMS server.",
+    saved ? "Using your server." : "Using the Purple server.",
   );
   input.addEventListener("keydown", function (event) {
     if (event.key === "Enter") saveConnectionServer();
