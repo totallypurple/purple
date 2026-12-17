@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="description" content="Purple 3.0 Watch free movies and TV shows online. Browse trending titles, the latest movies and the latest TV shows, and search for anything you want to watch." />
+  <meta name="description" content="Purple 3.0 Watch movies and TV shows online. Browse trending titles, popular movies and popular TV shows, and search for anything you want to watch." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://55gms.com/-" />
   <meta name="application-name" content="Purple" />
@@ -12,26 +12,26 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://55gms.com/-" />
   <meta property="og:title" content="Movies &amp; TV - Purple 3.0" />
-  <meta property="og:description" content="Purple 3.0 Watch free movies and TV shows online. Browse trending titles, the latest movies and the latest TV shows, and search for anything you want to watch." />
+  <meta property="og:description" content="Purple 3.0 Watch movies and TV shows online. Browse trending titles, popular movies and popular TV shows, and search for anything you want to watch." />
   <meta property="og:image" content="https://55gms.com/img/purple-mark.svg" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Movies &amp; TV - Purple 3.0" />
-  <meta name="twitter:description" content="Purple 3.0 Watch free movies and TV shows online. Browse trending titles, the latest movies and the latest TV shows, and search for anything you want to watch." />
+  <meta name="twitter:description" content="Purple 3.0 Watch movies and TV shows online. Browse trending titles, popular movies and popular TV shows, and search for anything you want to watch." />
   <meta name="twitter:image" content="https://55gms.com/img/purple-mark.svg" />
   <link rel="icon" type="image/svg+xml" href="/img/purple-mark.svg" />
   <script src="/assets/js/font.js" defer></script>
   <meta name="google" content="notranslate" />
   <link rel="stylesheet" type="text/css" href="/assets/css/style.css?v=7" />
   <link rel="stylesheet" href="/assets/css/nav.css?v=7" />
-  <link rel="stylesheet" type="text/css" href="/misc/media/css/media.css?v=4" />
+  <link rel="stylesheet" type="text/css" href="/misc/media/css/media.css?v=5" />
   <title>Movies &amp; TV - Purple 3.0</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Rednotsus" />
   <meta http-equiv="Cache-control" content="public">
   <script src="/assets/js/script.js?v=28"></script>
 
-  <script src="/misc/media/js/homepage.js?v=4"></script>
-  <script src="/misc/media/js/search.js?v=4"></script>
+  <script src="/misc/media/js/homepage.js?v=5" defer></script>
+  <script src="/misc/media/js/search.js?v=5" defer></script>
   <script src="/assets/js/easteregg.min.js" async></script>
 </head>
 
@@ -47,22 +47,44 @@
       <a href="/profile"><i class="fa-solid fa-user"></i></a>
     </div>
   </nav>
-  <h1>Movies/TV</h1>
-  <input tag="searchbar" placeholder="Search movies and TV shows" class="form__input" autocomplete="off"
-    aria-label="Search movies and TV shows">
-  <h5 id="cooldownNotice" style="display: none;">Hold on! You're on cooldown.</h5>
+  <header class="media-hero">
+    <p class="media-kicker">PURPLE ORIGINALS</p>
+    <h1>Find your next <span>favorite.</span></h1>
+    <p class="media-intro">Explore movies, shows, and what everyone is watching.</p>
+    <label class="media-search">
+      <span aria-hidden="true">⌕</span>
+      <input tag="searchbar" placeholder="Search movies and TV shows" autocomplete="off"
+        aria-label="Search movies and TV shows">
+      <kbd>ENTER</kbd>
+    </label>
+    <h5 id="cooldownNotice" style="display: none;">Please wait a moment before searching again.</h5>
+    <nav class="media-shortcuts" aria-label="Browse media">
+      <a href="#trending">Trending</a>
+      <a href="#movies">Movies</a>
+      <a href="#shows">TV shows</a>
+    </nav>
+  </header>
   <main id="bigDiv">
-    <section class="media-section">
-      <h2 class="title">Trending</h2>
+    <section class="media-section" id="trending">
+      <div class="section-heading">
+        <div><p class="section-kicker">RIGHT NOW</p><h2 class="title">Trending</h2></div>
+      </div>
       <div class="media-grid" id="game-container"></div>
+      <button class="load-more" type="button" data-load-more="game-container" hidden>Load more</button>
     </section>
-    <section class="media-section">
-      <h2 class="title">Latest Movies</h2>
+    <section class="media-section" id="movies">
+      <div class="section-heading">
+        <div><p class="section-kicker">THE BIG SCREEN</p><h2 class="title">Popular movies</h2></div>
+      </div>
       <div class="media-grid" id="movie-container"></div>
+      <button class="load-more" type="button" data-load-more="movie-container" hidden>Load more movies</button>
     </section>
-    <section class="media-section">
-      <h2 class="title">Latest TV Shows</h2>
+    <section class="media-section" id="shows">
+      <div class="section-heading">
+        <div><p class="section-kicker">YOUR NEXT BINGE</p><h2 class="title">Popular TV shows</h2></div>
+      </div>
       <div class="media-grid" id="tv-container"></div>
+      <button class="load-more" type="button" data-load-more="tv-container" hidden>Load more shows</button>
     </section>
   </main>
 
